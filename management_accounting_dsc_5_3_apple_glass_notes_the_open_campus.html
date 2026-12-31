@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Management Accounting (DSC-5.3) — Apple Glass Notes | The Open Campus</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.90);
+      --glass-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --accent: #0071e3;
+      --text-primary: #1d1d1f;
+      --text-secondary: #515154;
+      --text-muted: #86868b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans Devanagari", sans-serif;
+      color: var(--text-primary);
+      background: #f5f5f7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.011em;
+    }
+
+    /* Ambient Apple Wallpaper */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden;
+      background: linear-gradient(135deg, #f5f7fa 0%, #eef2f9 45%, #f7f4fb 100%);
+    }
+    .ambient-orb { position: absolute; border-radius: 50%; filter: blur(85px); opacity: 0.65; pointer-events: none; }
+    .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, rgba(125,211,252,0.55) 0%, rgba(125,211,252,0) 70%); top: -140px; left: -100px; }
+    .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, rgba(196,181,253,0.48) 0%, rgba(196,181,253,0) 70%); top: 18%; right: -120px; }
+    .orb-3 { width: 460px; height: 460px; background: radial-gradient(circle, rgba(167,243,208,0.42) 0%, rgba(167,243,208,0) 70%); bottom: -100px; left: 22%; }
+
+    /* Liquid Glass Surfaces */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 24px;
+    }
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(36px) saturate(200%);
+      -webkit-backdrop-filter: blur(36px) saturate(200%);
+      border: 1px solid rgba(255,255,255,0.94);
+      box-shadow: var(--glass-shadow);
+    }
+    .glass-pill {
+      background: rgba(255,255,255,0.74);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex; padding: 4px; border-radius: 9999px;
+      background: rgba(118,118,128,0.12); backdrop-filter: blur(12px); gap: 2px; flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: #424245;
+      font-size: 13px; font-weight: 500; padding: 7px 15px; border-radius: 9999px;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.2,0.8,0.2,1); white-space: nowrap;
+    }
+    .seg-btn:hover { color: #1d1d1f; }
+    .seg-btn.active {
+      background: rgba(255,255,255,0.96); color: #1d1d1f; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0 1px rgba(0,0,0,0.04);
+    }
+
+    /* Hindi Explanation Box */
+    .hindi-box {
+      font-family: "Noto Sans Devanagari", -apple-system, "Inter", sans-serif;
+      background: linear-gradient(135deg, rgba(255,247,237,0.82) 0%, rgba(254,243,199,0.56) 100%);
+      border: 1px solid rgba(251,191,36,0.36);
+      border-left: 3.5px solid #f59e0b;
+      border-radius: 16px; padding: 13px 16px;
+      font-size: 13.5px; line-height: 1.68; color: #451a03; margin-top: 12px;
+    }
+    .hi-label {
+      display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+      text-transform: uppercase; color: #b45309; margin-bottom: 3px;
+    }
+    body.hide-hindi .hindi-box { display: none !important; }
+
+    /* Formula & Tip Glass Callouts */
+    .formula-box {
+      background: linear-gradient(135deg, rgba(240,249,255,0.86) 0%, rgba(224,242,254,0.58) 100%);
+      border: 1px solid rgba(56,189,248,0.28);
+      border-left: 3.5px solid #0071e3;
+      border-radius: 16px; padding: 14px 18px; font-size: 13.5px; line-height: 1.65;
+    }
+    .tip-box {
+      background: linear-gradient(135deg, rgba(236,253,245,0.86) 0%, rgba(209,250,229,0.52) 100%);
+      border: 1px solid rgba(16,185,129,0.28);
+      border-left: 3.5px solid #059669;
+      border-radius: 16px; padding: 13px 17px; font-size: 13px; line-height: 1.6; color: #064e3b;
+    }
+    .step-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #0071e3; background: rgba(0,113,227,0.10); padding: 3px 10px; border-radius: 9999px; margin-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08); background: rgba(255,255,255,0.68); }
+    table.apple-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.apple-table th {
+      background: rgba(245,245,247,0.92); color: #1d1d1f; font-weight: 600;
+      text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(15,23,42,0.08); font-size: 12.5px;
+    }
+    table.apple-table td {
+      padding: 9.5px 14px; border-bottom: 1px solid rgba(15,23,42,0.05); vertical-align: top; color: #2c2c2e; line-height: 1.5;
+    }
+    table.apple-table tr:last-child td { border-bottom: none; }
+    table.apple-table tr.total-row td { background: rgba(0,113,227,0.06); font-weight: 700; color: #1d1d1f; }
+    table.apple-table tr.hi-row td { background: rgba(5,150,105,0.08); font-weight: 700; color: #065f46; }
+
+    /* Numerical Card */
+    .num-card {
+      background: rgba(255,255,255,0.78); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.94); border-radius: 24px;
+      box-shadow: 0 8px 28px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
+      overflow: hidden;
+    }
+    .num-head {
+      padding: 16px 22px; background: linear-gradient(135deg, rgba(248,250,252,0.95) 0%, rgba(241,245,249,0.85) 100%);
+      border-bottom: 1px solid rgba(15,23,42,0.07);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .num-body { padding: 20px 22px; }
+    .badge-f { display:inline-block; background: rgba(16,185,129,0.14); color:#047857; font-weight:700; font-size:11.5px; padding:2px 9px; border-radius:9999px; }
+    .badge-a { display:inline-block; background: rgba(244,63,94,0.14); color:#be123c; font-weight:700; font-size:11.5px; padding:2px 9px; border-radius:9999px; }
+    .badge-n { display:inline-block; background: rgba(100,116,139,0.14); color:#475569; font-weight:700; font-size:11.5px; padding:2px 9px; border-radius:9999px; }
+    .badge-blue { display:inline-block; background: rgba(0,113,227,0.11); color:#0066cc; font-weight:700; font-size:11px; padding:2px 9px; border-radius:9999px; }
+
+    /* Visual Fraction Display for Formulas */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-weight: 700; }
+    .frac .num { border-bottom: 2px solid #0071e3; padding: 0 6px 2px; line-height: 1.25; }
+    .frac .den { padding: 2px 6px 0; line-height: 1.25; }
+
+    /* Filter Pills */
+    .filter-pill {
+      padding: 6px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid rgba(15,23,42,0.08); background: rgba(255,255,255,0.68); color: #424245;
+      cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .filter-pill:hover { background: #fff; }
+    .filter-pill.active { background: #0071e3; color: #fff; border-color: #0071e3; box-shadow: 0 4px 12px rgba(0,113,227,0.22); }
+
+    /* Views */
+    .main-view { display: none; animation: fadeUp 0.24s cubic-bezier(0.2,0.8,0.2,1); }
+    .main-view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    input[type="range"].apple-slider { -webkit-appearance: none; appearance: none; height: 5px; border-radius: 9999px; background: rgba(0,113,227,0.22); outline: none; }
+    input[type="range"].apple-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,0.12); box-shadow: 0 2px 6px rgba(0,0,0,0.18); cursor: pointer; }
+
+    .prose-h { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: #1d1d1f; margin-bottom: 10px; }
+    .prose-p { font-size: 14.5px; line-height: 1.72; color: #333336; margin-bottom: 10px; }
+    code.eq { background: rgba(0,113,227,0.08); color: #005bb5; padding: 2px 7px; border-radius: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; font-weight: 600; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: rgba(29,29,31,0.92); backdrop-filter: blur(16px); color: #fff;
+      padding: 10px 18px; border-radius: 9999px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media print { .ambient-bg, header, .no-print { display: none !important; } body { background: #fff !important; } .glass, .num-card { background: #fff !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; } .main-view { display: block !important; margin-bottom: 24px; } }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Floating Glass Navbar (Clean: ONLY Theory, Numericals, Formulas, Calculators, Quiz!) -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 no-print">
+    <div class="max-w-6xl mx-auto glass-strong rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[10.5px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0071e3] whitespace-nowrap">The Open Campus</span>
+          <span class="hidden sm:inline text-[11px] font-medium text-[#86868b]">DU &amp; SOL • NEP 2020 (DSC-5.3)</span>
+        </div>
+        <div class="text-sm sm:text-[15px] font-bold tracking-tight text-[#1d1d1f] truncate">Management Accounting</div>
+      </div>
+
+      <div class="hidden md:flex segmented" id="desk-nav">
+        <button class="seg-btn active" data-view="theory">Theory</button>
+        <button class="seg-btn" data-view="numericals">Numericals</button>
+        <button class="seg-btn" data-view="formulas">Formulas</button>
+        <button class="seg-btn" data-view="calculators">Calculators</button>
+        <button class="seg-btn" data-view="quiz">Quiz (15)</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="hindi-btn" type="button" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-[#1d1d1f] hover:bg-white transition flex items-center gap-1.5 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-amber-500" id="hi-dot"></span>
+          <span id="hi-text">EN + हिन्दी</span>
+        </button>
+        <button id="print-btn" type="button" class="glass-pill p-2 rounded-full text-[#424245] hover:bg-white transition" title="Print / Save PDF">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden max-w-6xl mx-auto mt-2 flex justify-center overflow-x-auto pb-1">
+      <div class="segmented" id="mob-nav">
+        <button class="seg-btn active" data-view="theory">Theory</button>
+        <button class="seg-btn" data-view="numericals">Numericals</button>
+        <button class="seg-btn" data-view="formulas">Formulas</button>
+        <button class="seg-btn" data-view="calculators">Calc</button>
+        <button class="seg-btn" data-view="quiz">Quiz</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== SECTION 1: THEORY (WITH UNIT-WISE FILTER ONLY HERE!) ==================== -->
+    <section id="view-theory" class="main-view active space-y-5">
+      <div class="glass p-6 sm:p-8">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0071e3] mb-1">B.Com (Hons.) Semester V • NEP 2020 • 90 Marks Theory</div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1d1d1f]">Theory Notes <span class="text-[#0071e3]">(Unit-Wise)</span></h1>
+        <p class="text-sm sm:text-[15px] text-[#515154] mt-1.5 max-w-2xl">Every concept explained deeply in plain English with easy Hindi summary boxes. Filter by unit below.</p>
+
+        <!-- Unit-wise filter ONLY inside Theory -->
+        <div class="flex flex-wrap gap-2 mt-5" id="theory-unit-filters">
+          <button class="filter-pill active" data-u="all">All Units (90M)</button>
+          <button class="filter-pill" data-u="u1">Unit 1 · Intro (9M)</button>
+          <button class="filter-pill" data-u="u2a">Unit 2A · Budgeting (36M)</button>
+          <button class="filter-pill" data-u="u2b">Unit 2B · Std Costing</button>
+          <button class="filter-pill" data-u="u3">Unit 3 · Marginal Costing (18M)</button>
+          <button class="filter-pill" data-u="u4">Unit 4 · Decision Making (18M)</button>
+          <button class="filter-pill" data-u="u5">Unit 5 · Performance (9M)</button>
+        </div>
+      </div>
+
+      <div id="theory-mount" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== SECTION 2: NUMERICALS (NO UNIT FILTER CLUTTER — FULLY EXPLAINED STEP-BY-STEP!) ==================== -->
+    <section id="view-numericals" class="main-view space-y-6">
+      <div class="glass p-6 sm:p-8">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0071e3] mb-1">Complete Exam Practice • 18 Verified Solutions</div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1d1d1f]">Solved Numericals <span class="text-[#0071e3]">Step-by-Step</span></h2>
+        <p class="text-sm sm:text-[15px] text-[#515154] mt-1.5 max-w-2xl">Har question ka <strong>Given Data → Formula → Step-by-Step Calculation → Final Answer + Verification → Hindi Logic</strong> poora detail mein solve kiya gaya hai — zero skipped steps.</p>
+      </div>
+      <div id="numericals-mount" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== SECTION 3: REDESIGNED CLEAR FORMULA VAULT ==================== -->
+    <section id="view-formulas" class="main-view space-y-6">
+      <div class="glass p-6 sm:p-8">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0071e3] mb-1">Visual Equation Cards • Symbol Dictionary Included</div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1d1d1f]">Formula Guide <span class="text-[#0071e3]">Made Simple</span></h2>
+        <p class="text-sm sm:text-[15px] text-[#515154] mt-1.5">Har formula ke saath uske <strong>fractions, har symbol ka matlab, kab use karna hai, aur short Hindi trick</strong> likhi hai — taki yaad karna aasaan ho!</p>
+        <div class="flex flex-wrap gap-2 mt-4" id="formula-filter-pills">
+          <button class="filter-pill active" data-f="all">All Formulas</button>
+          <button class="filter-pill" data-f="budget">Budgeting</button>
+          <button class="filter-pill" data-f="variance">Standard Costing / Variance</button>
+          <button class="filter-pill" data-f="cvp">Marginal Costing &amp; CVP</button>
+          <button class="filter-pill" data-f="decision">Decision Making &amp; Perf.</button>
+        </div>
+      </div>
+      <div id="formula-mount" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== SECTION 4: CALCULATORS WITH LIVE "HOW & WHY" EXPLANATION ==================== -->
+    <section id="view-calculators" class="main-view space-y-6">
+      <div class="glass p-6 sm:p-8">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0071e3] mb-1">Interactive Learning Lab</div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#1d1d1f]">Live Calculators <span class="text-[#0071e3]">with Explanations</span></h2>
+        <p class="text-sm sm:text-[15px] text-[#515154] mt-1.5">Sirf answer nahi — jaise hi aap number change karoge, neeche <strong>poora step-by-step calculation aur "Aisa Kyun Ho Raha Hai" (Hindi + English)</strong> live update hoga!</p>
+      </div>
+
+      <!-- Calc 1: CVP & BEP -->
+      <div class="glass p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="prose-h m-0">1. Break-Even &amp; CVP Profit Explorer</h3>
+          <span class="badge-blue">Unit 3 · Marginal Costing</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+          <div><label class="font-semibold text-[#424245]">Selling Price / unit: <strong id="c-sp-v" class="text-[#0071e3]">₹100</strong></label><input id="c-sp" type="range" min="40" max="250" step="5" value="100" class="apple-slider w-full mt-2"/></div>
+          <div><label class="font-semibold text-[#424245]">Variable Cost / unit: <strong id="c-vc-v" class="text-[#0071e3]">₹60</strong></label><input id="c-vc" type="range" min="10" max="200" step="5" value="60" class="apple-slider w-full mt-2"/></div>
+          <div><label class="font-semibold text-[#424245]">Total Fixed Cost: <strong id="c-fc-v" class="text-[#0071e3]">₹2,00,000</strong></label><input id="c-fc" type="range" min="50000" max="600000" step="25000" value="200000" class="apple-slider w-full mt-2"/></div>
+          <div><label class="font-semibold text-[#424245]">Units Sold: <strong id="c-q-v" class="text-[#0071e3]">8,000</strong></label><input id="c-q" type="range" min="1000" max="15000" step="500" value="8000" class="apple-slider w-full mt-2"/></div>
+        </div>
+        <div id="c-cvp-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+        <div id="c-cvp-explain" class="formula-box text-sm space-y-1.5"></div>
+        <div class="relative h-72"><canvas id="bepLiveChart"></canvas></div>
+      </div>
+
+      <!-- Calc 2: Material Variance -->
+      <div class="glass p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="prose-h m-0">2. Material Variance Checker (MCV, MPV, MUV)</h3>
+          <span class="badge-blue">Unit 2B · Standard Costing</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Std Qty (SQ kg)</label><input id="mv-sq" type="number" value="120" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Std Price (SP ₹/kg)</label><input id="mv-sp" type="number" value="10" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Actual Qty (AQ kg)</label><input id="mv-aq" type="number" value="140" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Actual Price (AP ₹/kg)</label><input id="mv-ap" type="number" value="11" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+        </div>
+        <div id="mv-res" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="mv-explain" class="formula-box text-sm space-y-1.5"></div>
+      </div>
+
+      <!-- Calc 3: ROI, RI, EVA -->
+      <div class="glass p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="prose-h m-0">3. Divisional Performance Analyzer (ROI, RI &amp; EVA)</h3>
+          <span class="badge-blue">Unit 5 · Performance</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <div><label class="text-xs font-semibold text-[#6e6e73]">EBIT (₹)</label><input id="pm-ebit" type="number" value="250000" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Capital Employed (₹)</label><input id="pm-cap" type="number" value="1000000" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">WACC / Min Rate (%)</label><input id="pm-r" type="number" value="12" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+          <div><label class="text-xs font-semibold text-[#6e6e73]">Tax Rate (%)</label><input id="pm-t" type="number" value="30" class="w-full mt-1 px-3 py-2 rounded-xl bg-white/85 border border-black/10 font-semibold"/></div>
+        </div>
+        <div id="pm-res" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="pm-explain" class="formula-box text-sm space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: QUIZ ==================== -->
+    <section id="view-quiz" class="main-view space-y-5">
+      <div class="glass p-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">15-Question Exam Quiz</h2>
+          <p class="text-sm text-[#515154]">Instant English + Hindi explanations after every answer.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="q-score" class="glass-pill px-4 py-1.5 rounded-full text-sm font-bold text-[#0071e3]">0 / 15</span>
+          <button id="q-reset" type="button" class="px-4 py-1.5 rounded-full bg-black/5 hover:bg-black/10 text-sm font-semibold">Reset</button>
+        </div>
+      </div>
+      <div id="quiz-list" class="space-y-4"></div>
+    </section>
+
+    <footer class="text-center text-xs text-[#86868b] py-8">
+      <strong>The Open Campus</strong> • Management Accounting (DSC-5.3) • B.Com (Hons.) Semester V (DU &amp; DU SOL — NEP 2020)
+    </footer>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== DATA: THEORY BY UNIT ====================
+    const THEORY_UNITS = [
+      { id: 'u1', label: 'Unit 1 · Introduction to Management Accounting (09 Marks • 4 Hrs)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">1.1 Meaning &amp; Definition</h3>
+            <p class="prose-p"><strong>Management Accounting</strong> collects, analyzes, and presents financial and operational data strictly to <strong>internal managers</strong> so they can plan, control daily work, and take smart business decisions. Think of Financial Accounting as a car's <em>rear-view mirror</em> (shows past performance) and Management Accounting as the <em>windshield &amp; GPS</em> (shows what lies ahead).</p>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span>Management Accounting कंपनी के अंदर के managers के लिए बनाई जाती है ताकि वे <strong>भविष्य की planning, cost control और सही business decisions</strong> ले सकें। Financial Accounting सिर्फ़ पिछला record दिखाती है, जबकि यह आगे का रास्ता दिखाती है।</div>
+          </div>
+          <div>
+            <h3 class="prose-h">1.2 Objectives &amp; Nature</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-[14px] text-[#333336]">
+              <li><strong>Planning &amp; Policy Formulation:</strong> Prepares sales targets, production plans, and cash budgets.</li>
+              <li><strong>Decision Making:</strong> Evaluates options (Make vs Buy, special orders, pricing, dropping a product line).</li>
+              <li><strong>Controlling Performance:</strong> Compares actuals vs targets using variance analysis (Management by Exception).</li>
+              <li><strong>Future-Oriented &amp; Voluntary:</strong> Not compulsory by law and has no fixed Ind AS format.</li>
+              <li><strong>Cause-and-Effect Analysis:</strong> Explains <em>why</em> profit rose or fell instead of just printing the final number.</li>
+            </ul>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span>यह कानून से <strong>compulsory नहीं</strong> है, इसका कोई fixed format नहीं होता, यह सिर्फ़ <strong>data और analysis</strong> देती है — final decision manager खुद लेता है।</div>
+          </div>
+          <div>
+            <h3 class="prose-h">1.3 Financial vs Cost vs Management Accounting</h3>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>Basis</th><th>Financial Accounting</th><th>Cost Accounting</th><th>Management Accounting</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Users</strong></td><td>External (banks, investors, tax dept)</td><td>Internal managers</td><td>Strictly internal managers</td></tr>
+                <tr><td><strong>Compulsory?</strong></td><td>Yes (Companies Act / Tax law)</td><td>Specified sectors only</td><td>No — completely voluntary</td></tr>
+                <tr><td><strong>Time Focus</strong></td><td>Historical (past)</td><td>Past &amp; present</td><td>Future-oriented</td></tr>
+                <tr><td><strong>Format</strong></td><td>Strict GAAP / Ind AS / Sch III</td><td>Cost Accounting Standards (CAS)</td><td>No fixed format</td></tr>
+                <tr><td><strong>Data Type</strong></td><td>Monetary (₹ only)</td><td>Monetary + units (kg, hrs)</td><td>Quantitative + qualitative</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div>
+            <h3 class="prose-h">1.4 Cost Control vs Cost Reduction</h3>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>Basis</th><th>Cost Control</th><th>Cost Reduction</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Meaning</strong></td><td>Keeping actual cost <em>within</em> pre-set targets.</td><td>Cutting unit cost <em>permanently</em> without lowering quality.</td></tr>
+                <tr><td><strong>Standards</strong></td><td>Assumes existing standards are fixed &amp; right.</td><td>Challenges standards continuously to improve them.</td></tr>
+                <tr><td><strong>Techniques</strong></td><td>Budgeting, Standard Costing, Variance Analysis.</td><td>Value analysis, Automation, Work study, Waste recycling.</td></tr>
+                <tr><td><strong>Example</strong></td><td>Keeping tea shop milk budget ≤ ₹60/L.</td><td>Buying an energy-saving burner to cut gas cost per cup forever.</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>`
+      },
+      { id: 'u2a', label: 'Unit 2A · Budgeting & Budgetary Control (Part of 36 Marks)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">2A.1 Budget, Budgeting &amp; Budgetary Control</h3>
+            <p class="prose-p"><strong>Budget:</strong> A written financial/quantitative plan prepared in advance. <strong>Budgeting:</strong> The process of preparing and approving budgets. <strong>Budgetary Control:</strong> Comparing actual results with budgeted targets continuously and fixing deviations.</p>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span><strong>Budget</strong> = कागज़ पर बना लक्ष्य (plan), <strong>Budgeting</strong> = उसे बनाने का तरीका (process), <strong>Budgetary Control</strong> = actual काम से compare करके गलतियाँ सुधारने का system।</div>
+          </div>
+          <div>
+            <h3 class="prose-h">2A.2 Functional Budgets &amp; Fixed vs Flexible Budget</h3>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>Budget Type</th><th>Meaning / Key Rule</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Sales Budget</strong></td><td>Starting point (Principal Budget Factor). Units × Selling Price.</td></tr>
+                <tr><td><strong>Production Budget</strong></td><td>Budgeted Sales + Closing Finished Stock − Opening Finished Stock.</td></tr>
+                <tr><td><strong>RM Purchase Budget</strong></td><td>Material Consumption + Closing RM Stock − Opening RM Stock.</td></tr>
+                <tr><td><strong>Cash Budget</strong></td><td>Monthly cash inflows &amp; outflows. <em>ALWAYS exclude non-cash items like Depreciation!</em></td></tr>
+                <tr><td><strong>Fixed vs Flexible</strong></td><td>Fixed is for 1 output level (rigid). Flexible adjusts across multiple levels (60%, 80%, 100%) by separating Fixed, Variable &amp; Semi-variable costs!</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div>
+            <h3 class="prose-h">2A.3 Modern Approaches (ZBB, Performance, Programme)</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-[14px] text-[#333336]">
+              <li><strong>Zero-Base Budgeting (ZBB):</strong> Starts from <strong>ZERO</strong> every year instead of last year's budget. Every rupee must be justified from scratch using ranked Decision Packages.</li>
+              <li><strong>Performance Budgeting:</strong> Links money spent directly to <strong>measurable output/results</strong> achieved (e.g., km of road built).</li>
+              <li><strong>Programme Budgeting (PPBS):</strong> Allocates funds to specific multi-year missions/programmes rather than department line items.</li>
+            </ul>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span><strong>ZBB</strong> में पिछले साल का budget copy नहीं करते — हर साल 0 से शुरू करके हर खर्च का कारण बताते हैं। <strong>Performance Budgeting</strong> में पैसे के साथ-साथ काम (output) नापा जाता है।</div>
+          </div>
+        </div>`
+      },
+      { id: 'u2b', label: 'Unit 2B · Standard Costing & Variance Analysis (Part of 36 Marks)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">2B.1 Meaning &amp; Golden Sign Rule (F vs A)</h3>
+            <p class="prose-p"><strong>Standard Cost</strong> is a scientifically pre-set cost of 1 unit under efficient conditions ("what a product <em>should</em> cost"). <strong>Variance</strong> = Difference between Standard and Actual.</p>
+            <div class="formula-box">
+              • <strong>For ALL COST Variances</strong> (Material, Labour, OH): <code>Standard − Actual</code>. Positive = <span class="badge-f">Favourable (F)</span> | Negative = <span class="badge-a">Adverse (A)</span>.<br/>
+              • <strong>For ALL SALES Variances</strong>: <code>Actual − Standard</code>. Positive = <span class="badge-f">Favourable (F)</span> | Negative = <span class="badge-a">Adverse (A)</span>.
+            </div>
+            <div class="hindi-box"><span class="hi-label">आसान ट्रिक (हिन्दी)</span>अगर कंपनी का <strong>फ़ायदा हुआ</strong> (खर्च कम लगा या कमाई ज़्यादा हुई) = <strong>Favourable (F)</strong>। अगर <strong>नुकसान हुआ</strong> (खर्च ज़्यादा लगा या कमाई कम हुई) = <strong>Adverse (A)</strong>।</div>
+          </div>
+          <div>
+            <h3 class="prose-h">2B.2 Control Ratios &amp; Advantages</h3>
+            <p class="prose-p">Standard costing tracks factory efficiency using three ratios: <strong>Efficiency Ratio</strong> (how fast workers worked), <strong>Capacity Ratio</strong> (how much factory hours were used vs budgeted), and <strong>Activity/Volume Ratio</strong> (actual output achieved vs budgeted). Key relation: <code class="eq">Activity Ratio = (Efficiency × Capacity) ÷ 100</code>.</p>
+          </div>
+        </div>`
+      },
+      { id: 'u3', label: 'Unit 3 · Marginal Costing & CVP Analysis (18 Marks • 9 Hrs)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">3.1 Marginal Cost &amp; Contribution</h3>
+            <p class="prose-p"><strong>Marginal Cost</strong> is the extra variable cost of making <strong>1 additional unit</strong>. Fixed costs are treated as <strong>Period Costs</strong> (charged straight to P&amp;L). Core equation: <code class="eq">Sales − Variable Cost = Contribution</code> and <code class="eq">Contribution − Fixed Cost = Profit</code>.</p>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span>1 extra unit बनाने का extra खर्चा = Marginal Cost। Sales में से Variable Cost घटाने पर जो बचता है वह <strong>Contribution</strong> है — पहले इससे Fixed Cost चुकता होती है, बाकी बचा पैसा <strong>Profit</strong> है!</div>
+          </div>
+          <div>
+            <h3 class="prose-h">3.2 Absorption vs Marginal Costing</h3>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>Point</th><th>Absorption Costing</th><th>Marginal Costing</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Fixed Production OH</strong></td><td>Included in stock value.</td><td>Period cost (NOT in stock value).</td></tr>
+                <tr><td><strong>If Production &gt; Sales</strong></td><td><strong>Higher Profit</strong> (stock carries FC forward).</td><td>Lower Profit.</td></tr>
+                <tr><td><strong>Reconciliation Rule</strong></td><td colspan="2"><code class="eq">Profit Difference = (Closing Stock − Opening Stock) × Fixed OH per unit</code></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div>
+            <h3 class="prose-h">3.3 P/V Ratio, BEP, Margin of Safety &amp; Angle of Incidence</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-[14px] text-[#333336]">
+              <li><strong>P/V Ratio:</strong> Contribution earned per ₹100 of sales. Higher = better!</li>
+              <li><strong>Break-Even Point (BEP):</strong> "No Profit, No Loss" sales point where Total Revenue = Total Cost.</li>
+              <li><strong>Margin of Safety (MOS):</strong> Cushion of sales above BEP. If sales drop by MOS, profit becomes zero.</li>
+              <li><strong>Angle of Incidence:</strong> Angle where Total Sales line crosses Total Cost line. Wider angle = faster profit after BEP.</li>
+              <li><strong>Cost Indifference Point:</strong> Output where two machines/methods cost exactly the same.</li>
+            </ul>
+          </div>
+        </div>`
+      },
+      { id: 'u4', label: 'Unit 4 · Short-Term Decision Making (18 Marks • 9 Hrs)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">4.1 Relevant vs Irrelevant Costs</h3>
+            <p class="prose-p">A cost is <strong>Relevant</strong> ONLY when it is BOTH: <strong>(1) Future</strong>, and <strong>(2) Different</strong> between alternatives.</p>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>INCLUDE (Relevant)</th><th>IGNORE (Irrelevant)</th></tr></thead>
+              <tbody>
+                <tr><td>Variable / Incremental cost</td><td><strong>Sunk Cost</strong> (money already spent in past)</td></tr>
+                <tr><td><strong>Opportunity Cost</strong> (lost rent/profit from next best use)</td><td>Committed / Unavoidable general fixed cost</td></tr>
+                <tr><td><strong>Avoidable Fixed Cost</strong> (saved if product dropped)</td><td>Arbitrary Head Office allocated overheads</td></tr>
+              </tbody>
+            </table></div>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span>सिर्फ़ वे खर्चे गिनो जो <strong>भविष्य में लगेंगे और option बदलने से बदलेंगे</strong>। पुराने खर्च (Sunk Cost) और common rent जो हर हाल में देना है, उन्हें हमेशा छोड़ दो!</div>
+          </div>
+          <div>
+            <h3 class="prose-h">4.2 Rules for All 7 Decisions</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-[14px] text-[#333336]">
+              <li><strong>Product Mix (Key Factor):</strong> Rank by Contribution per unit of scarce resource.</li>
+              <li><strong>Special / Export Order:</strong> Accept if Offer Price &gt; Variable Cost (with idle capacity).</li>
+              <li><strong>Make or Buy:</strong> Compare Relevant Make Cost (+ opportunity cost) vs Supplier Price.</li>
+              <li><strong>Add / Drop Product:</strong> Keep if Contribution &gt; Avoidable Fixed Cost.</li>
+              <li><strong>Sell or Process Further:</strong> Process further if Incremental Revenue &gt; Incremental Cost (ignore joint cost!).</li>
+              <li><strong>Operate or Shut Down:</strong> Operate if demand &gt; Shutdown Point.</li>
+              <li><strong>Pricing:</strong> Short-run minimum = Variable Cost; Long-run = Full Cost + Desired Profit.</li>
+            </ul>
+          </div>
+        </div>`
+      },
+      { id: 'u5', label: 'Unit 5 · Performance Measurement (09 Marks • 5 Hrs)', html: `
+        <div class="space-y-6">
+          <div>
+            <h3 class="prose-h">5.1 Responsibility Accounting &amp; 4 Centres</h3>
+            <div class="table-wrap"><table class="apple-table">
+              <thead><tr><th>Centre</th><th>Controls</th><th>Metric</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Cost Centre</strong></td><td>Costs only</td><td>Budgeted vs Actual Cost</td></tr>
+                <tr><td><strong>Revenue Centre</strong></td><td>Sales only</td><td>Sales Variances</td></tr>
+                <tr><td><strong>Profit Centre</strong></td><td>Costs + Revenues</td><td>Net Profit / Contribution</td></tr>
+                <tr><td><strong>Investment Centre</strong></td><td>Costs + Revenues + Capital</td><td>ROI, RI, EVA</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div>
+            <h3 class="prose-h">5.2 ROI vs RI vs EVA &amp; Balanced Scorecard</h3>
+            <p class="prose-p"><strong>ROI</strong> is easy to compare across sizes, but can cause <em>sub-optimization</em> (a 25% ROI manager rejects an 18% project even if WACC is 12%). <strong>Residual Income (RI)</strong> solves this with <em>goal congruence</em>. <strong>EVA</strong> measures true after-tax shareholder wealth created.</p>
+            <p class="prose-p"><strong>Balanced Scorecard (Kaplan &amp; Norton)</strong> tracks 4 perspectives beyond money: <strong>(1) Financial</strong>, <strong>(2) Customer</strong>, <strong>(3) Internal Business Process</strong>, and <strong>(4) Learning &amp; Growth</strong>.</p>
+            <div class="hindi-box"><span class="hi-label">हिन्दी में आसान समझ</span>सिर्फ़ profit देखना काफी नहीं है — Balanced Scorecard company के 4 हिस्से नापता है: <strong>पैसा, ग्राहक की खुशी, अंदर की speed/quality, और कर्मचारियों की सीखने की क्षमता</strong>।</div>
+          </div>
+        </div>`
+      }
+    ];
+
+    function renderTheory(filter = 'all') {
+      const list = filter === 'all' ? THEORY_UNITS : THEORY_UNITS.filter(u => u.id === filter);
+      document.getElementById('theory-mount').innerHTML = list.map(u => `
+        <article class="glass p-6 sm:p-8 space-y-4">
+          <div class="pb-3 border-b border-black/10">
+            <span class="badge-blue">${u.label}</span>
+          </div>
+          ${u.html}
+        </article>
+      `).join('');
+    }
+    document.querySelectorAll('#theory-unit-filters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#theory-unit-filters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTheory(btn.dataset.u);
+      });
+    });
+    renderTheory('all');
+
+    // ==================== DATA: FULLY DETAILED NUMERICALS (ZERO SHORTCUTS!) ====================
+    const NUMERICALS_HTML = `
+      <!-- 1. Production & Purchase Budget -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">1. Production &amp; Raw Material Purchase Budget</div><span class="badge-blue">Budgeting</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> ABC Ltd. plans to sell <strong>10,000 units</strong> next quarter. Finished Goods Opening Stock = <strong>2,000 units</strong>, desired Closing Stock = <strong>3,000 units</strong>. Each unit needs <strong>4 kg</strong> of Material M @ <strong>₹15/kg</strong>. Material M Opening Stock = <strong>5,000 kg</strong>, desired Closing Stock = <strong>7,000 kg</strong>. Prepare both budgets.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><span class="step-chip">Step 1 · Production Units</span><div class="table-wrap"><table class="apple-table"><tbody>
+              <tr><td>Budgeted Sales</td><td class="text-right">10,000 u</td></tr>
+              <tr><td>(+) Closing Finished Stock (must keep in warehouse)</td><td class="text-right">+ 3,000 u</td></tr>
+              <tr><td>Total Units Required</td><td class="text-right">13,000 u</td></tr>
+              <tr><td>(−) Opening Finished Stock (already available!)</td><td class="text-right">− 2,000 u</td></tr>
+              <tr class="hi-row"><td>Units to Produce</td><td class="text-right">11,000 u</td></tr>
+            </tbody></table></div></div>
+            <div><span class="step-chip">Step 2 · Material Purchase</span><div class="table-wrap"><table class="apple-table"><tbody>
+              <tr><td>Production Need (11,000 u × 4 kg/u)</td><td class="text-right">44,000 kg</td></tr>
+              <tr><td>(+) Desired Closing RM Stock</td><td class="text-right">+ 7,000 kg</td></tr>
+              <tr><td>Total RM Required</td><td class="text-right">51,000 kg</td></tr>
+              <tr><td>(−) Opening RM Stock (already in store!)</td><td class="text-right">− 5,000 kg</td></tr>
+              <tr class="total-row"><td>Quantity to Buy</td><td class="text-right">46,000 kg</td></tr>
+              <tr class="hi-row"><td>Purchase Cost (46,000 × ₹15)</td><td class="text-right">₹6,90,000</td></tr>
+            </tbody></table></div></div>
+          </div>
+          <div class="hindi-box"><span class="hi-label">क्यों जोड़ा (+) और क्यों घटाया (−)?</span>जो <strong>Closing Stock</strong> चाहिए उसे अभी बनाना/खरीदना पड़ेगा, इसलिए <strong>ADD (+)</strong> किया। जो <strong>Opening Stock</strong> पहले से गोदाम में पड़ा है उसे दोबारा नहीं बनाना, इसलिए <strong>LESS (−)</strong> किया!</div>
+        </div>
+      </div>
+
+      <!-- 2. Cash Budget -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">2. Cash Budget (Receipts &amp; Payments Method — Apr, May, Jun)</div><span class="badge-blue">Budgeting</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Opening Cash (1 April) = <strong>₹30,000</strong>. Sales: Mar ₹1,20,000, Apr ₹1,40,000, May ₹1,60,000, Jun ₹1,80,000 (<em>20% cash same month, 80% credit collected 1 month later</em>). Purchases: Mar ₹70,000, Apr ₹80,000, May ₹90,000, Jun ₹1,00,000 (<em>paid 1 month later</em>). Wages (same month): Apr ₹24,000, May ₹28,000, Jun ₹32,000. Fixed OH = ₹10,000/month. Dividend paid in June = ₹25,000.</p>
+          <span class="step-chip">Working Note · Exact Credit Collection Math</span>
+          <p class="text-xs text-[#424245]">• <strong>April Receipts:</strong> Cash (20% × 1,40,000 = ₹28,000) + Credit from March (80% × 1,20,000 = ₹96,000) = <strong>₹1,24,000</strong>.<br/>• <strong>May Receipts:</strong> Cash (20% × 1,60,000 = ₹32,000) + Credit from April (80% × 1,40,000 = ₹1,12,000) = <strong>₹1,44,000</strong>.<br/>• <strong>June Receipts:</strong> Cash (20% × 1,80,000 = ₹36,000) + Credit from May (80% × 1,60,000 = ₹1,28,000) = <strong>₹1,64,000</strong>.</p>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Particulars</th><th class="text-right">April (₹)</th><th class="text-right">May (₹)</th><th class="text-right">June (₹)</th></tr></thead>
+            <tbody>
+              <tr class="total-row"><td>Opening Cash Balance (A)</td><td class="text-right">30,000</td><td class="text-right">50,000</td><td class="text-right">76,000</td></tr>
+              <tr><td>Cash Sales (20%)</td><td class="text-right">28,000</td><td class="text-right">32,000</td><td class="text-right">36,000</td></tr>
+              <tr><td>Credit Collected (80% prev month)</td><td class="text-right">96,000</td><td class="text-right">1,12,000</td><td class="text-right">1,28,000</td></tr>
+              <tr class="total-row"><td>Total Cash Available (A + B)</td><td class="text-right">1,54,000</td><td class="text-right">1,94,000</td><td class="text-right">2,40,000</td></tr>
+              <tr><td>Paid to Creditors (prev month purchase)</td><td class="text-right">70,000</td><td class="text-right">80,000</td><td class="text-right">90,000</td></tr>
+              <tr><td>Wages (same month)</td><td class="text-right">24,000</td><td class="text-right">28,000</td><td class="text-right">32,000</td></tr>
+              <tr><td>Fixed Overheads + Dividend (Jun only)</td><td class="text-right">10,000</td><td class="text-right">10,000</td><td class="text-right">35,000</td></tr>
+              <tr class="total-row"><td>Total Cash Payments (C)</td><td class="text-right">1,04,000</td><td class="text-right">1,18,000</td><td class="text-right">1,57,000</td></tr>
+              <tr class="hi-row"><td>Closing Cash Balance (A + B − C)</td><td class="text-right">50,000</td><td class="text-right">76,000</td><td class="text-right">83,000</td></tr>
+            </tbody>
+          </table></div>
+          <div class="hindi-box"><span class="hi-label">Important Rule (हिन्दी)</span>April का Closing Cash (<strong>₹50,000</strong>) ही May का Opening Cash बनता है! Credit Lag (1 month later) का मतलब है कि March का पैसा April में हाथ में आया।</div>
+        </div>
+      </div>
+
+      <!-- 3. Flexible Budget -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">3. Flexible Budget (60%, 80%, 100% — with High-Low Split)</div><span class="badge-blue">Budgeting</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> 100% capacity = 10,000 units. Variable: DM ₹50/u, DL ₹30/u, VOH ₹20/u. Semi-variable Power: ₹34,000 (60%) &amp; ₹42,000 (80%). Repairs: ₹18,000 (60%) &amp; ₹22,000 (80%). Fixed Factory OH ₹80,000 + Fixed Admin OH ₹40,000 = ₹1,20,000.</p>
+          <div class="formula-box"><strong>Step 1 · Split Semi-Variable Cost (High-Low Method):</strong><br/>
+            • <strong>Power Var/u</strong> = (42,000 − 34,000) ÷ (8,000 − 6,000) = 8,000 ÷ 2,000 = <strong>₹4/u</strong>. Fixed Power = 34,000 − (6,000 × 4) = <strong>₹10,000</strong>.<br/>
+            • <strong>Repairs Var/u</strong> = (22,000 − 18,000) ÷ (8,000 − 6,000) = 4,000 ÷ 2,000 = <strong>₹2/u</strong>. Fixed Repairs = 18,000 − (6,000 × 2) = <strong>₹6,000</strong>.
+          </div>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Cost Item</th><th class="text-right">60% (6,000 u)</th><th class="text-right">80% (8,000 u)</th><th class="text-right">100% (10,000 u)</th></tr></thead>
+            <tbody>
+              <tr><td>DM (₹50) + DL (₹30) + VOH (₹20) = ₹100/u</td><td class="text-right">6,00,000</td><td class="text-right">8,00,000</td><td class="text-right">10,00,000</td></tr>
+              <tr><td>Power (₹10,000 + ₹4 × units)</td><td class="text-right">34,000</td><td class="text-right">42,000</td><td class="text-right">50,000</td></tr>
+              <tr><td>Repairs (₹6,000 + ₹2 × units)</td><td class="text-right">18,000</td><td class="text-right">22,000</td><td class="text-right">26,000</td></tr>
+              <tr><td>Fixed OH (unchanged at all levels!)</td><td class="text-right">1,20,000</td><td class="text-right">1,20,000</td><td class="text-right">1,20,000</td></tr>
+              <tr class="total-row"><td>Total Cost (₹)</td><td class="text-right">7,72,000</td><td class="text-right">9,84,000</td><td class="text-right">11,96,000</td></tr>
+              <tr class="hi-row"><td>Cost per Unit (₹)</td><td class="text-right">₹128.67</td><td class="text-right">₹123.00</td><td class="text-right">₹119.60</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- 4. Material Variances -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">4. All 5 Material Variances (MCV, MPV, MUV, MMV, MYV)</div><span class="badge-f">Verified ✓</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Standard mix for <strong>90 kg</strong> output (10% normal loss): A = 60 kg @ ₹10/kg, B = 40 kg @ ₹20/kg (Total 100 kg). Actual output = <strong>180 kg</strong> using A = 140 kg @ ₹11/kg, B = 80 kg @ ₹18/kg (Total AQ = 220 kg).</p>
+          <span class="step-chip">Step 1 · Scale SQ for Actual Output (180 kg = 2 × 90 kg) &amp; Find RSQ</span>
+          <p class="text-xs text-[#424245]">• <strong>SQ:</strong> A = 60 × 2 = <strong>120 kg</strong> | B = 40 × 2 = <strong>80 kg</strong> (Total = 200 kg).<br/>• <strong>RSQ (220 kg in 60:40 ratio):</strong> A = 220 × 0.60 = <strong>132 kg</strong> | B = 220 × 0.40 = <strong>88 kg</strong>.</p>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Variance</th><th>Detailed Arithmetic</th><th class="text-right">₹</th><th>Sign</th></tr></thead>
+            <tbody>
+              <tr><td><strong>MCV</strong> (SC − AC)</td><td>(120×10 + 80×20) − (140×11 + 80×18) = 2,800 − 2,980</td><td class="text-right">180</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>MPV</strong> (SP−AP)×AQ</td><td>A: (10−11)×140 = −140 &nbsp;|&nbsp; B: (20−18)×80 = +160</td><td class="text-right">20</td><td><span class="badge-f">F</span></td></tr>
+              <tr><td><strong>MUV</strong> (SQ−AQ)×SP</td><td>A: (120−140)×10 = −200 &nbsp;|&nbsp; B: (80−80)×20 = 0</td><td class="text-right">200</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>MMV</strong> (RSQ−AQ)×SP</td><td>A: (132−140)×10 = −80 &nbsp;|&nbsp; B: (88−80)×20 = +160</td><td class="text-right">80</td><td><span class="badge-f">F</span></td></tr>
+              <tr><td><strong>MYV</strong> (SQ−RSQ)×SP</td><td>A: (120−132)×10 = −120 &nbsp;|&nbsp; B: (80−88)×20 = −160</td><td class="text-right">280</td><td><span class="badge-a">A</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="tip-box"><strong>✓ Verification:</strong> MPV + MUV = +20 − 200 = <strong>−180 (A) = MCV</strong> &nbsp;|&nbsp; MMV + MYV = +80 − 280 = <strong>−200 (A) = MUV</strong>!</div>
+        </div>
+      </div>
+
+      <!-- 5. Labour Variances -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">5. All 6 Labour Variances (with Idle Time, Mix &amp; Yield)</div><span class="badge-f">Verified ✓</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Standard: Skilled 400 hrs @ ₹50 (₹20,000) + Unskilled 800 hrs @ ₹30 (₹24,000) = ₹44,000. Actual <em>paid</em>: Skilled 420 hrs @ ₹55 (₹23,100) + Unskilled 780 hrs @ ₹28 (₹21,840) = ₹44,940. Abnormal Idle Time: Skilled 20 hrs, Unskilled 40 hrs → Hours <em>worked</em>: Skilled 400, Unskilled 740 (Total 1,140 hrs). RSH (1,140 in 1:2) = S 380, U 760.</p>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Variance</th><th>Calculation</th><th class="text-right">₹</th><th>Sign</th></tr></thead>
+            <tbody>
+              <tr><td><strong>LCV</strong></td><td>44,000 − 44,940</td><td class="text-right">940</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>LRV</strong> (uses AH paid!)</td><td>S: (50−55)×420 = −2,100 &nbsp;|&nbsp; U: (30−28)×780 = +1,560</td><td class="text-right">540</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>ITV</strong> (Idle Time)</td><td>−(20×50 + 40×30) = −(1,000 + 1,200)</td><td class="text-right">2,200</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>LEV</strong> (uses AH worked!)</td><td>S: (400−400)×50 = 0 &nbsp;|&nbsp; U: (800−740)×30 = +1,800</td><td class="text-right">1,800</td><td><span class="badge-f">F</span></td></tr>
+              <tr><td><strong>LMV</strong></td><td>S: (380−400)×50 = −1,000 &nbsp;|&nbsp; U: (760−740)×30 = +600</td><td class="text-right">400</td><td><span class="badge-a">A</span></td></tr>
+              <tr><td><strong>LYV</strong></td><td>S: (400−380)×50 = +1,000 &nbsp;|&nbsp; U: (800−760)×30 = +1,200</td><td class="text-right">2,200</td><td><span class="badge-f">F</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="tip-box"><strong>✓ Verification:</strong> LRV + ITV + LEV = −540 − 2,200 + 1,800 = <strong>−940 (A) = LCV</strong> &nbsp;|&nbsp; LMV + LYV = −400 + 2,200 = <strong>+1,800 (F) = LEV</strong>!</div>
+        </div>
+      </div>
+
+      <!-- 6. Fixed OH & Control Ratios -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">6. Fixed Overhead Variances &amp; 3 Control Ratios</div><span class="badge-f">Verified ✓</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Budget: 1,000 u, 2,000 hrs, 25 days, FOH ₹40,000 (₹40/u, ₹20/hr, ₹1,600/day). Actual: 900 u, 1,900 hrs, 24 days, FOH ₹42,000. <em>Recovered FOH = 900 × ₹40 = ₹36,000; SH for actual output = 900 × 2 = 1,800 hrs; RBH = (2,000/25)×24 = 1,920 hrs.</em></p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="table-wrap"><table class="apple-table"><tbody>
+              <tr><td>Cost Var (36,000 − 42,000)</td><td class="text-right">6,000 <span class="badge-a">A</span></td></tr>
+              <tr><td>Expenditure (40,000 − 42,000)</td><td class="text-right">2,000 <span class="badge-a">A</span></td></tr>
+              <tr><td>Volume (36,000 − 40,000)</td><td class="text-right">4,000 <span class="badge-a">A</span></td></tr>
+              <tr><td>Efficiency (1,800−1,900)×20</td><td class="text-right">2,000 <span class="badge-a">A</span></td></tr>
+              <tr><td>Capacity (1,900−1,920)×20</td><td class="text-right">400 <span class="badge-a">A</span></td></tr>
+              <tr><td>Calendar (24−25)×1,600</td><td class="text-right">1,600 <span class="badge-a">A</span></td></tr>
+            </tbody></table></div>
+            <div class="table-wrap"><table class="apple-table"><tbody>
+              <tr><td><strong>Efficiency Ratio</strong> (1,800 ÷ 1,900) × 100</td><td class="text-right font-bold">94.74%</td></tr>
+              <tr><td><strong>Capacity Ratio</strong> (1,900 ÷ 2,000) × 100</td><td class="text-right font-bold">95.00%</td></tr>
+              <tr><td><strong>Activity Ratio</strong> (1,800 ÷ 2,000) × 100</td><td class="text-right font-bold">90.00%</td></tr>
+              <tr class="hi-row"><td colspan="2" class="text-xs">✓ (94.74% × 95.00%) ÷ 100 = 90.00% Activity Ratio!</td></tr>
+            </tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Absorption vs Marginal -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">7. Absorption vs Marginal Costing Income Statement &amp; Reconciliation</div><span class="badge-blue">Unit 3</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Prod = 10,000 u, Sales = 8,000 u, Op Stock = 0, Cl Stock = 2,000 u. SP = ₹100. Var Cost = ₹50/u. Fixed Factory OH = ₹2,00,000 (₹20/u at 10,000 u). Fixed S&amp;D = ₹50,000.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="table-wrap"><table class="apple-table"><thead><tr><th colspan="2">Absorption Costing (Full Cost = ₹70/u)</th></tr></thead><tbody>
+              <tr><td>Sales (8,000 × ₹100)</td><td class="text-right">₹8,00,000</td></tr>
+              <tr><td>Less: COGS (8,000 × ₹70)</td><td class="text-right">(5,60,000)</td></tr>
+              <tr><td>Gross Profit</td><td class="text-right">2,40,000</td></tr>
+              <tr><td>Less: Fixed S&amp;D</td><td class="text-right">(50,000)</td></tr>
+              <tr class="total-row"><td>Net Profit (Absorption)</td><td class="text-right">₹1,90,000</td></tr>
+            </tbody></table></div>
+            <div class="table-wrap"><table class="apple-table"><thead><tr><th colspan="2">Marginal Costing (Var Cost = ₹50/u)</th></tr></thead><tbody>
+              <tr><td>Sales (8,000 × ₹100)</td><td class="text-right">₹8,00,000</td></tr>
+              <tr><td>Less: Var COGS (8,000 × ₹50)</td><td class="text-right">(4,00,000)</td></tr>
+              <tr><td>Contribution</td><td class="text-right">4,00,000</td></tr>
+              <tr><td>Less: ALL Fixed OH (2,00k + 50k)</td><td class="text-right">(2,50,000)</td></tr>
+              <tr class="hi-row"><td>Net Profit (Marginal)</td><td class="text-right">₹1,50,000</td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="tip-box"><strong>✓ Why ₹40,000 difference?</strong> 2,000 unsold units carry ₹20/unit of Fixed Factory OH into next year under Absorption Costing → 2,000 × ₹20 = <strong>₹40,000</strong>!</div>
+        </div>
+      </div>
+
+      <!-- 8. Two-Year CVP -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">8. Two-Year CVP Analysis (P/V, FC, BEP, MOS, Target Profit)</div><span class="badge-blue">Unit 3</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> 2024: Sales ₹6,00,000, Profit ₹60,000. 2025: Sales ₹8,00,000, Profit ₹1,40,000.</p>
+          <div class="table-wrap"><table class="apple-table"><tbody>
+            <tr><td><strong>1. P/V Ratio</strong> = (Change in Profit ÷ Change in Sales) × 100</td><td class="text-right">(80,000 ÷ 2,00,000) × 100 = <strong>40%</strong></td></tr>
+            <tr><td><strong>2. Fixed Cost</strong> = (Sales × P/V Ratio) − Profit</td><td class="text-right">(6,00,000 × 0.40) − 60,000 = <strong>₹1,80,000</strong></td></tr>
+            <tr><td><strong>3. BEP Sales</strong> = Fixed Cost ÷ P/V Ratio</td><td class="text-right">1,80,000 ÷ 0.40 = <strong>₹4,50,000</strong></td></tr>
+            <tr><td><strong>4. Margin of Safety (2025)</strong> = Sales − BEP</td><td class="text-right">8,00,000 − 4,50,000 = <strong>₹3,50,000</strong></td></tr>
+            <tr><td><strong>5. Sales for ₹2,00,000 Profit</strong> = (FC + DP) ÷ P/V</td><td class="text-right">(1,80,000 + 2,00,000) ÷ 0.40 = <strong>₹9,50,000</strong></td></tr>
+            <tr class="hi-row"><td><strong>6. Profit at ₹10,00,000 Sales</strong> = (S × P/V) − FC</td><td class="text-right">4,00,000 − 1,80,000 = <strong>₹2,20,000</strong></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- 9. Key Factor Decision Making -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">9. Profitable Product Mix (Key / Limiting Factor)</div><span class="badge-blue">Unit 4</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> Total Machine Hours available = <strong>2,000 hrs</strong>. Product A (max demand 1,000 u): SP ₹100, VC ₹60, 2 hrs/u. Product B (max demand 1,200 u): SP ₹90, VC ₹60, 1 hr/u. Decide optimal product mix.</p>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Product</th><th class="text-right">Contrib / unit</th><th class="text-right">Hrs / unit</th><th class="text-right">Contrib / Machine Hr</th><th>Priority Rank</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Product A</strong></td><td class="text-right">₹100 − ₹60 = ₹40</td><td class="text-right">2 hrs</td><td class="text-right">₹40 ÷ 2 = ₹20/hr</td><td><span class="badge-n">Rank 2</span></td></tr>
+              <tr><td><strong>Product B</strong></td><td class="text-right">₹90 − ₹60 = ₹30</td><td class="text-right">1 hr</td><td class="text-right font-bold">₹30 ÷ 1 = ₹30/hr</td><td><span class="badge-f">Rank 1 (Make First!)</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="formula-box"><strong>Step 2 · Allocate 2,000 hrs:</strong> First make max <strong>1,200 units of B</strong> (uses 1,200 × 1 = 1,200 hrs). Remaining hrs = 2,000 − 1,200 = <strong>800 hrs</strong> → make 800 ÷ 2 = <strong>400 units of A</strong>.<br/><strong>Maximum Contribution</strong> = (1,200 × ₹30) + (400 × ₹40) = ₹36,000 + ₹16,000 = <strong>₹52,000</strong>.</div>
+          <div class="hindi-box"><span class="hi-label">क्यों Product B को Rank 1 दिया?</span>भले ही A एक unit पर ज़्यादा कमाता है (₹40 vs ₹30), पर A एक unit बनाने में <strong>2 घंटे</strong> लेता है! हमें घंटे (limiting factor) बचाने हैं, इसलिए प्रति घंटे कमाई (₹30/hr vs ₹20/hr) देखते हैं।</div>
+        </div>
+      </div>
+
+      <!-- 10. All 6 Short-Term Cases FULLY EXPLAINED -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">10. Detailed Decision Cases: Export Order, Make/Buy, Drop Line, Process Further, Shutdown</div><span class="badge-blue">Unit 4</span></div>
+        <div class="num-body space-y-5 text-sm">
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 space-y-1.5">
+            <div class="font-bold text-[#0071e3]">(a) Special / Export Order Decision</div>
+            <p><strong>Case:</strong> Domestic SP = ₹100. Cost: Variable ₹60 + Fixed OH ₹20 = ₹80. Foreign buyer offers <strong>₹72/unit</strong> for 5,000 units using <em>idle capacity</em>.</p>
+            <p><strong>Working:</strong> Since idle capacity exists, Fixed OH does NOT increase (irrelevant!). Incremental Revenue = 5,000 × ₹72 = ₹3,60,000. Incremental Cost = 5,000 × ₹60 = ₹3,00,000. <strong>Extra Profit = +₹60,000 → ACCEPT!</strong></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 space-y-1.5">
+            <div class="font-bold text-[#0071e3]">(b) Make or Buy Decision (with Opportunity Cost)</div>
+            <p><strong>Case:</strong> Making part costs DM ₹20 + DL ₹15 + VOH ₹5 + Allocated Fixed OH ₹10 = ₹50. Supplier offers at <strong>₹45/unit</strong>.</p>
+            <p><strong>Working:</strong> Ignore Allocated Fixed OH (stays same either way). Relevant Make Cost = 20 + 15 + 5 = <strong>₹40/unit</strong> vs Buy Cost <strong>₹45/unit</strong> → <strong>MAKE in-house (saves ₹5/u)</strong>. <em>If renting the freed machine earns ₹6/u (Opportunity Cost), true Make Cost becomes 40 + 6 = ₹46/u → BUY from supplier!</em></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 space-y-1.5">
+            <div class="font-bold text-[#0071e3]">(c) Add or Drop a Product Line</div>
+            <p><strong>Case:</strong> Dept C has Sales ₹1,00,000, Variable Cost ₹75,000, Avoidable Fixed Cost ₹15,000, Common Allocated Rent ₹20,000 → Reported Loss = ₹10,000.</p>
+            <p><strong>Working:</strong> Contribution = 1,00,000 − 75,000 = ₹25,000. Less Avoidable FC ₹15,000 = <strong>+₹10,000 positive segment margin!</strong> Dropping Dept C loses ₹10,000 contribution toward rent that you must pay anyway → <strong>KEEP Dept C!</strong></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 space-y-1.5">
+            <div class="font-bold text-[#0071e3]">(d) Sell at Split-Off or Process Further</div>
+            <p><strong>Case:</strong> Sells at split-off for ₹80/kg. Processing further costs ₹25/kg and sells for ₹115/kg. (Ignore joint cost — it is sunk!)</p>
+            <p><strong>Working:</strong> Extra Revenue = 115 − 80 = ₹35/kg. Extra Cost = ₹25/kg. <strong>Net Gain = +₹10/kg → PROCESS FURTHER!</strong></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/70 border border-black/5 space-y-1.5">
+            <div class="font-bold text-[#0071e3]">(e) Operate or Temporary Shut Down</div>
+            <p><strong>Case:</strong> Normal FC = ₹1,00,000. Even if closed, unavoidable FC = ₹60,000 (Avoidable FC = ₹40,000). Contribution/unit = ₹20.</p>
+            <p><strong>Working:</strong> <code>Shutdown Point = Avoidable FC ÷ Contrib/u = 40,000 ÷ 20 = 2,000 units</code>. Operate if demand &gt; 2,000 units; shut down temporarily if &lt; 2,000 units.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. ROI, RI, EVA -->
+      <div class="num-card">
+        <div class="num-head"><div class="font-bold text-[#1d1d1f]">11. Divisional Performance (ROI, RI &amp; EVA Comparison)</div><span class="badge-blue">Unit 5</span></div>
+        <div class="num-body space-y-3 text-sm">
+          <p><strong>Question:</strong> WACC / Min Rate = <strong>12%</strong>, Tax Rate = <strong>30%</strong>. Div A: EBIT ₹2,50,000, Capital ₹10,00,000. Div B: EBIT ₹4,00,000, Capital ₹25,00,000.</p>
+          <div class="table-wrap"><table class="apple-table">
+            <thead><tr><th>Measure</th><th class="text-right">Division A</th><th class="text-right">Division B</th><th>Explanation</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ROI</strong> (EBIT ÷ Capital)</td><td class="text-right font-bold">25.0%</td><td class="text-right font-bold">16.0%</td><td>Div A earns more per ₹100 invested</td></tr>
+              <tr><td><strong>Residual Income</strong> (EBIT − 12%×Cap)</td><td class="text-right font-bold">₹1,30,000</td><td class="text-right font-bold">₹1,00,000</td><td>Div A beats min return by ₹1.3L</td></tr>
+              <tr><td><strong>NOPAT</strong> (EBIT × 0.70)</td><td class="text-right">₹1,75,000</td><td class="text-right">₹2,80,000</td><td>Profit left after 30% tax</td></tr>
+              <tr class="hi-row"><td><strong>EVA</strong> (NOPAT − 12%×Cap)</td><td class="text-right">+₹55,000</td><td class="text-right text-rose-700">−₹20,000</td><td>Div B destroys shareholder wealth!</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('numericals-mount').innerHTML = NUMERICALS_HTML;
+
+    // ==================== DATA: REDESIGNED VISUAL FORMULAS WITH FULL SYMBOL MEANINGS ====================
+    const FORMULAS = [
+      { cat:'budget', unit:'Unit 2A', name:'Production Budget', eqHtml:'Sales + Closing FG Stock − Opening FG Stock', copy:'Sales + Closing FG Stock - Opening FG Stock',
+        meaning:'<strong>FG</strong> = Finished Goods (ready-to-sell units).', use:'Decides how many units the factory must manufacture.', hi:'Closing stock add karo kyunki woh rakhna hai; Opening stock minus karo kyunki woh pehle se hai.' },
+      { cat:'budget', unit:'Unit 2A', name:'Raw Material Purchase Budget', eqHtml:'(Production × RM/u) + Closing RM − Opening RM', copy:'(Production × RM per unit) + Closing RM - Opening RM',
+        meaning:'<strong>RM</strong> = Raw Material (in kg/litres).', use:'Calculates exact kg to buy from suppliers.', hi:'Pehle production ko 1 unit ke material se multiply karo, phir Closing +, Opening −.' },
+      { cat:'variance', unit:'Unit 2B', name:'Material Cost Variance (MCV)', eqHtml:'(SQ × SP) − (AQ × AP)', copy:'(SQ × SP) - (AQ × AP)',
+        meaning:'<strong>SQ</strong> = Std Qty (for actual output!) · <strong>SP</strong> = Std Price · <strong>AQ</strong> = Actual Qty · <strong>AP</strong> = Actual Price.', use:'Shows total money saved (F) or overspent (A) on material.', hi:'Positive aaye toh Favourable (F), Negative aaye toh Adverse (A).' },
+      { cat:'variance', unit:'Unit 2B', name:'Material Price & Usage Variance', eqHtml:'MPV = (SP − AP) × AQ &nbsp;|&nbsp; MUV = (SQ − AQ) × SP', copy:'MPV = (SP - AP) * AQ | MUV = (SQ - AQ) * SP',
+        meaning:'MPV tests <em>Purchase Manager</em> (price). MUV tests <em>Production Manager</em> (quantity wasted).', use:'Always check: <strong>MPV + MUV = MCV</strong>.', hi:'Rate badha toh Purchase Dept जिम्मेदार; zyada material waste hua toh Factory जिम्मेदार।' },
+      { cat:'variance', unit:'Unit 2B', name:'Material Mix & Yield Variance', eqHtml:'MMV = (RSQ − AQ) × SP &nbsp;|&nbsp; MYV = (SQ − RSQ) × SP', copy:'MMV = (RSQ - AQ) * SP | MYV = (SQ - RSQ) * SP',
+        meaning:'<strong>RSQ</strong> = Total Actual Qty divided in Standard Mix Ratio.', use:'When 2+ raw materials are blended. Check: <strong>MMV + MYV = MUV</strong>.', hi:'Ratio badalne se jo farq aaye woh MMV, aur output kam-zyada nikle woh MYV.' },
+      { cat:'variance', unit:'Unit 2B', name:'Labour Rate, Idle Time & Efficiency', eqHtml:'LRV=(SR−AR)×AH<sub>paid</sub> | ITV=−(Idle×SR) | LEV=(SH−AH<sub>w</sub>)×SR', copy:'LRV=(SR-AR)*AH_paid | ITV=-(Idle*SR) | LEV=(SH-AH_worked)*SR',
+        meaning:'<strong>AH<sub>paid</sub></strong> = Paid hours · <strong>AH<sub>w</sub></strong> = Actually worked hours (Paid − Idle).', use:'ITV is <strong>ALWAYS Adverse</strong>. Check: <strong>LRV + ITV + LEV = LCV</strong>.', hi:'Khali baithe mazdoor ko paisa dena (Idle Time) hamesha loss (A) hota hai!' },
+      { cat:'variance', unit:'Unit 2B', name:'Control Ratios (Factory Speed)', eqHtml:'Eff = <span class="frac"><span class="num">SH</span><span class="den">AH</span></span>×100 &nbsp;|&nbsp; Cap = <span class="frac"><span class="num">AH</span><span class="den">BH</span></span>×100 &nbsp;|&nbsp; Act = <span class="frac"><span class="num">SH</span><span class="den">BH</span></span>×100', copy:'Efficiency=SH/AH*100 | Capacity=AH/BH*100 | Activity=SH/BH*100',
+        meaning:'<strong>SH</strong> = Std Hours for actual output · <strong>AH</strong> = Actual Hours · <strong>BH</strong> = Budgeted Hours.', use:'Check: <strong>Activity = (Efficiency × Capacity) ÷ 100</strong>.', hi:'Eff batata hai speed kaisi rahi, Cap batata hai machine kitne ghante chali.' },
+      { cat:'cvp', unit:'Unit 3', name:'P/V Ratio (Contribution Margin %)', eqHtml:'<span class="frac"><span class="num">Contribution</span><span class="den">Sales</span></span> × 100 &nbsp;=&nbsp; <span class="frac"><span class="num">Δ Profit</span><span class="den">Δ Sales</span></span> × 100', copy:'(Contribution / Sales) * 100 OR (Change in Profit / Change in Sales) * 100',
+        meaning:'<strong>Contribution</strong> = Sales − Variable Cost · <strong>Δ</strong> = Difference between two years.', use:'Shows how many rupees go toward FC & Profit per ₹100 sales.', hi:'Do saal ka data diya ho toh (Profit ka farq ÷ Sales ka farq) × 100 lagao!' },
+      { cat:'cvp', unit:'Unit 3', name:'Break-Even Point (No Profit, No Loss)', eqHtml:'Units = <span class="frac"><span class="num">Fixed Cost</span><span class="den">Contrib / u</span></span> &nbsp;|&nbsp; Value (₹) = <span class="frac"><span class="num">Fixed Cost</span><span class="den">P/V Ratio</span></span>', copy:'BEP Units = Fixed Cost / Contribution per unit | BEP Value = Fixed Cost / PV Ratio',
+        meaning:'<strong>Contrib / u</strong> = Selling Price − Variable Cost per unit.', use:'Minimum sales needed to avoid a loss.', hi:'Is point par profit ZERO aur loss ZERO hota hai.' },
+      { cat:'cvp', unit:'Unit 3', name:'Margin of Safety (MOS) & Target Sales', eqHtml:'MOS = Actual Sales − BEP = <span class="frac"><span class="num">Profit</span><span class="den">P/V Ratio</span></span>', copy:'MOS = Actual Sales - BEP = Profit / PV Ratio',
+        meaning:'For target profit: <strong>Sales = (Fixed Cost + Desired Profit) ÷ P/V Ratio</strong>.', use:'Measures how safe your business is if sales drop.', hi:'BEP ke upar ki extra sales — jitni zyada, utna safe business!' },
+      { cat:'cvp', unit:'Unit 3', name:'Cost Indifference Point', eqHtml:'<span class="frac"><span class="num">Difference in Fixed Cost</span><span class="den">Difference in Variable Cost / u</span></span>', copy:'(Difference in Fixed Cost) / (Difference in Variable Cost per unit)',
+        meaning:'Compares Machine A (low FC, high VC) vs Machine B (high FC, low VC).', use:'Pick lower-FC machine below this unit count, lower-VC machine above it.', hi:'Jahan dono machines ka total kharcha barabar ho jaaye!' },
+      { cat:'decision', unit:'Unit 4 & 5', name:'Shutdown Point & Key Factor Rule', eqHtml:'Shutdown (u) = <span class="frac"><span class="num">Total FC − Unavoidable FC</span><span class="den">Contrib / u</span></span>', copy:'Shutdown Point = (Total FC - Unavoidable FC) / Contribution per unit',
+        meaning:'For Key Factor: rank products by <strong>Contribution ÷ Scarce Resource per unit</strong>.', use:'Decides when to temporarily close a factory.', hi:'Agar demand Shutdown Point se kam hai toh temporary band karna sasta padega.' },
+      { cat:'decision', unit:'Unit 5', name:'ROI, Residual Income & EVA', eqHtml:'ROI = <span class="frac"><span class="num">EBIT</span><span class="den">Capital</span></span>×100 &nbsp;|&nbsp; RI = EBIT − (r × Cap) &nbsp;|&nbsp; EVA = NOPAT − (WACC × Cap)', copy:'ROI=(EBIT/Cap)*100 | RI=EBIT-(r*Cap) | EVA=NOPAT-(WACC*Cap)',
+        meaning:'<strong>EBIT</strong> = Operating Profit · <strong>NOPAT</strong> = EBIT × (1 − Tax %) · <strong>r / WACC</strong> = Cost of Capital.', use:'Evaluates large divisions (Investment Centres).', hi:'EVA tax kaat kar batata hai ki division ne asli wealth banayi (+) ya gawayi (−).' }
+    ];
+
+    function renderFormulas(cat='all') {
+      const list = cat === 'all' ? FORMULAS : FORMULAS.filter(f => f.cat === cat);
+      document.getElementById('formula-mount').innerHTML = list.map(f => `
+        <div class="glass p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="badge-blue">${f.unit}</span>
+              <button type="button" onclick="copyText('${f.copy.replace(/'/g,"\\'")}')" class="text-[11px] font-semibold text-[#0071e3] hover:underline">Copy</button>
+            </div>
+            <h3 class="text-base font-bold text-[#1d1d1f] mb-2">${f.name}</h3>
+            <div class="formula-box text-center text-[13.5px] font-bold text-[#0f172a] py-3">${f.eqHtml}</div>
+            <p class="text-xs text-[#424245] mt-2.5"><strong>Symbols:</strong> ${f.meaning}</p>
+            <p class="text-xs text-[#515154] mt-1"><strong>When to use:</strong> ${f.use}</p>
+          </div>
+          <div class="hindi-box text-xs py-2.5 px-3 mt-1"><span class="hi-label">हिन्दी में समझ</span>${f.hi}</div>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('#formula-filter-pills .filter-pill').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#formula-filter-pills .filter-pill').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); renderFormulas(b.dataset.f);
+      });
+    });
+    renderFormulas('all');
+
+    // ==================== NAVIGATION, TOGGLE, COPY ====================
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+    function copyText(txt) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('Formula copied!')).catch(() => fbCopy(txt));
+      else fbCopy(txt);
+    }
+    function fbCopy(txt) {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Formula copied!'); } catch(e){} document.body.removeChild(ta);
+    }
+
+    function switchView(v) {
+      document.querySelectorAll('.main-view').forEach(el => el.classList.remove('active'));
+      const tgt = document.getElementById('view-' + v); if (tgt) tgt.classList.add('active');
+      document.querySelectorAll('#desk-nav .seg-btn, #mob-nav .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (v === 'calculators' && window.__bepChart) window.__bepChart.resize();
+    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-view]');
+      if (btn) switchView(btn.dataset.view);
+    });
+
+    let showHindi = true;
+    document.getElementById('hindi-btn').addEventListener('click', () => {
+      showHindi = !showHindi;
+      document.body.classList.toggle('hide-hindi', !showHindi);
+      document.getElementById('hi-text').textContent = showHindi ? 'EN + हिन्दी' : 'English Only';
+      document.getElementById('hi-dot').className = showHindi ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-slate-300';
+      showToast(showHindi ? 'Hindi explanations ON' : 'English-only mode');
+    });
+    document.getElementById('print-btn').addEventListener('click', () => { showToast('Opening print view...'); setTimeout(() => window.print(), 200); });
+
+    // ==================== LIVE CALCULATORS WITH "WHAT, HOW & WHY" EXPLANATIONS ====================
+    const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    window.__bepChart = new Chart(document.getElementById('bepLiveChart'), {
+      type: 'line',
+      data: { labels: [], datasets: [
+        { label: 'Total Revenue (₹)', data: [], borderColor: '#34c759', borderWidth: 2.5, pointRadius: 0 },
+        { label: 'Total Cost (₹)', data: [], borderColor: '#ff3b30', borderWidth: 2.5, pointRadius: 0 },
+        { label: 'Fixed Cost (₹)', data: [], borderColor: '#86868b', borderDash: [6,4], borderWidth: 1.5, pointRadius: 0 }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => '₹' + (v/100000).toFixed(1) + 'L' } } } }
+    });
+
+    function runBep() {
+      const sp = +document.getElementById('c-sp').value, vc = +document.getElementById('c-vc').value;
+      const fc = +document.getElementById('c-fc').value, q = +document.getElementById('c-q').value;
+      document.getElementById('c-sp-v').textContent = '₹' + sp; document.getElementById('c-vc-v').textContent = '₹' + vc;
+      document.getElementById('c-fc-v').textContent = inr(fc); document.getElementById('c-q-v').textContent = q.toLocaleString('en-IN');
+      const c = sp - vc, pvr = sp > 0 ? c / sp * 100 : 0;
+      const bep = c > 0 ? Math.ceil(fc / c) : null;
+      const totContrib = c * q, prof = totContrib - fc;
+      const mosU = bep !== null ? q - bep : 0;
+
+      document.getElementById('c-cvp-kpis').innerHTML = `
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-[11px] text-[#86868b]">Contribution / unit</div><div class="text-lg font-bold text-[#0071e3]">₹${c}</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-[11px] text-[#86868b]">P/V Ratio</div><div class="text-lg font-bold">${pvr.toFixed(1)}%</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-[11px] text-[#86868b]">BEP (No Profit/Loss)</div><div class="text-lg font-bold">${bep ? bep.toLocaleString('en-IN') + ' u' : 'Impossible'}</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-[11px] text-[#86868b]">${prof >= 0 ? 'Net Profit' : 'Net Loss'}</div><div class="text-lg font-bold ${prof >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${inr(Math.abs(prof))}</div></div>
+      `;
+
+      document.getElementById('c-cvp-explain').innerHTML = c <= 0
+        ? `<strong class="text-rose-700">⚠ Selling Price ≤ Variable Cost!</strong> Har unit bechne par loss ho raha hai — Fixed Cost kabhi cover nahi hogi (Break-Even impossible).`
+        : `<div><strong>How it is calculated (Step-by-Step):</strong></div>
+           <div>1. <strong>Contribution/u</strong> = SP (₹${sp}) − VC (₹${vc}) = <strong>₹${c} per unit</strong> (har unit bechkar itna paisa Fixed Cost cover karne ko bachta hai).</div>
+           <div>2. <strong>Break-Even Point</strong> = Fixed Cost (${inr(fc)}) ÷ ₹${c} = <strong>${bep.toLocaleString('en-IN')} units</strong> (${inr(bep * sp)} sales).</div>
+           <div>3. <strong>At ${q.toLocaleString('en-IN')} units:</strong> Total Contribution (${q.toLocaleString('en-IN')} × ₹${c} = ${inr(totContrib)}) − Fixed Cost (${inr(fc)}) = <strong>${prof >= 0 ? 'Profit ' + inr(prof) : 'Loss ' + inr(Math.abs(prof))}</strong>.</div>
+           <div class="text-[#065f46] font-semibold"><strong>Why? (Samajh):</strong> ${mosU >= 0 ? `Aap BEP se <strong>${mosU.toLocaleString('en-IN')} units zyada</strong> bech rahe ho (Safe zone = MOS ${inr(mosU * sp)}).` : `Aap BEP se <strong>${Math.abs(mosU).toLocaleString('en-IN')} units kam</strong> bech rahe ho, isliye loss aa raha hai!`}</div>`;
+
+      const maxU = Math.max(q * 1.4, bep ? bep * 1.5 : 10000), st = Math.round(maxU / 8);
+      const lb=[], tr=[], tc=[], f=[];
+      for (let u = 0; u <= maxU; u += st) { lb.push(u.toLocaleString('en-IN')); tr.push(u*sp); tc.push(fc+u*vc); f.push(fc); }
+      window.__bepChart.data.labels = lb; window.__bepChart.data.datasets[0].data = tr; window.__bepChart.data.datasets[1].data = tc; window.__bepChart.data.datasets[2].data = f; window.__bepChart.update();
+    }
+    ['c-sp','c-vc','c-fc','c-q'].forEach(id => document.getElementById(id).addEventListener('input', runBep)); runBep();
+
+    function runMv() {
+      const sq=+document.getElementById('mv-sq').value||0, sp=+document.getElementById('mv-sp').value||0;
+      const aq=+document.getElementById('mv-aq').value||0, ap=+document.getElementById('mv-ap').value||0;
+      const sc=sq*sp, ac=aq*ap, mcv=sc-ac, mpv=(sp-ap)*aq, muv=(sq-aq)*sp;
+      const b=v=>v>0?'<span class="badge-f">F</span>':v<0?'<span class="badge-a">A</span>':'<span class="badge-n">Nil</span>';
+      document.getElementById('mv-res').innerHTML = `
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">Total MCV</div><div class="text-lg font-bold">${inr(Math.abs(mcv))} ${b(mcv)}</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">Price Var (MPV)</div><div class="text-lg font-bold">${inr(Math.abs(mpv))} ${b(mpv)}</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">Usage Var (MUV)</div><div class="text-lg font-bold">${inr(Math.abs(muv))} ${b(muv)}</div></div>`;
+      document.getElementById('mv-explain').innerHTML = `
+        <div><strong>Live Working (What happened &amp; WHY?):</strong></div>
+        <div>1. <strong>Standard Cost</strong> = ${sq} × ₹${sp} = <strong>${inr(sc)}</strong> &nbsp;|&nbsp; <strong>Actual Cost</strong> = ${aq} × ₹${ap} = <strong>${inr(ac)}</strong> → <strong>MCV = ${inr(Math.abs(mcv))} ${mcv>=0?'(F — bachat hui!)':'(A — zyada kharcha!)'}</strong></div>
+        <div>2. <strong>Why Price changed (MPV):</strong> (₹${sp} − ₹${ap}) × ${aq} kg = <strong>${inr(Math.abs(mpv))} ${mpv>0?'F (sasta kharida!)':mpv<0?'A (mehenga kharida!)':'Nil (same price)'}</strong>.</div>
+        <div>3. <strong>Why Quantity changed (MUV):</strong> (${sq} − ${aq}) × ₹${sp} = <strong>${inr(Math.abs(muv))} ${muv>0?'F (kam waste hua!)':muv<0?'A (zyada material laga!)':'Nil (exact qty)'}</strong>.</div>
+        <div class="text-[#065f46] font-semibold">✓ Check: MPV + MUV = ${mpv} + (${muv}) = <strong>${mpv+muv} = MCV (${mcv})</strong>!</div>`;
+    }
+    ['mv-sq','mv-sp','mv-aq','mv-ap'].forEach(id => document.getElementById(id).addEventListener('input', runMv)); runMv();
+
+    function runPm() {
+      const ebit=+document.getElementById('pm-ebit').value||0, cap=+document.getElementById('pm-cap').value||0;
+      const rPct=+document.getElementById('pm-r').value||0, tPct=+document.getElementById('pm-t').value||0;
+      const r=rPct/100, t=tPct/100;
+      const roi = cap > 0 ? (ebit/cap)*100 : 0;
+      const minRet = cap * r, ri = ebit - minRet;
+      const nopat = ebit * (1 - t), eva = nopat - minRet;
+      document.getElementById('pm-res').innerHTML = `
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">ROI</div><div class="text-lg font-bold text-[#0071e3]">${roi.toFixed(2)}%</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">Residual Income (RI)</div><div class="text-lg font-bold ${ri>=0?'text-emerald-700':'text-rose-600'}">${inr(ri)}</div></div>
+        <div class="p-3 rounded-2xl bg-white/75 border border-black/5"><div class="text-xs text-[#86868b]">EVA (After Tax)</div><div class="text-lg font-bold ${eva>=0?'text-emerald-700':'text-rose-600'}">${inr(eva)}</div></div>`;
+      document.getElementById('pm-explain').innerHTML = `
+        <div><strong>Live Working (What happened &amp; WHY?):</strong></div>
+        <div>1. <strong>ROI</strong> = (${inr(ebit)} ÷ ${inr(cap)}) × 100 = <strong>${roi.toFixed(2)}%</strong> (pre-tax return on every ₹100 invested).</div>
+        <div>2. <strong>Cost of Capital Charge</strong> = ${rPct}% × ${inr(cap)} = <strong>${inr(minRet)}</strong> → <strong>RI</strong> = ${inr(ebit)} − ${inr(minRet)} = <strong>${inr(ri)}</strong>.</div>
+        <div>3. <strong>NOPAT (after ${tPct}% tax)</strong> = ${inr(ebit)} × (1 − ${t.toFixed(2)}) = <strong>${inr(nopat)}</strong> → <strong>EVA</strong> = ${inr(nopat)} − ${inr(minRet)} = <strong>${inr(eva)}</strong>.</div>
+        <div class="${eva>=0?'text-[#065f46]':'text-rose-700'} font-semibold"><strong>Verdict:</strong> ${eva>=0?'Yeh division shareholder value CREATE (+) kar raha hai — after-tax profit cost of capital se zyada hai!':'⚠ Pre-tax ROI bhale accha lage, par tax katne ke baad yeh division value DESTROY (−) kar raha hai!'}</div>`;
+    }
+    ['pm-ebit','pm-cap','pm-r','pm-t'].forEach(id => document.getElementById(id).addEventListener('input', runPm)); runPm();
+
+    // ==================== 15 MCQ QUIZ ====================
+    const qData = [
+      { q:'Which accounting branch is voluntary and future-oriented?', o:['Financial Accounting','Management Accounting','Tax Audit','Statutory Accounting'], a:1, e:'Management Accounting is voluntary and helps internal managers plan the future.' },
+      { q:'Permanently reducing cost per unit without lowering quality is:', o:['Cost Control','Cost Reduction','Cost Allocation','Cost Estimation'], a:1, e:'Cost Reduction lowers the standard permanently.' },
+      { q:'Starting point for functional budgets is usually:', o:['Cash Budget','Sales Budget','Master Budget','Purchase Budget'], a:1, e:'Sales forecast drives production and material planning.' },
+      { q:'Non-cash item ALWAYS excluded from Cash Budget:', o:['Cash Sales','Wages','Depreciation','Dividend'], a:2, e:'Depreciation involves zero cash outflow.' },
+      { q:'Zero-Base Budgeting (ZBB) starts every year from:', o:['Last year actuals','Zero','10% inflation','Average'], a:1, e:'Every rupee must be justified fresh from zero.' },
+      { q:'Std Cost ₹5,000, Actual ₹5,400 → Variance is:', o:['₹400 (F)','₹400 (A)','₹900 (F)','Nil'], a:1, e:'Spending more than standard is Adverse (A).' },
+      { q:'Idle Time Variance is ALWAYS:', o:['Favourable','Adverse','Zero','Neutral'], a:1, e:'Paying workers for idle hours is always a loss.' },
+      { q:'Activity Ratio equals:', o:['(Eff × Cap) ÷ 100','Eff ÷ Cap','SH ÷ AH','AH ÷ BH'], a:0, e:'(SH/AH) × (AH/BH) = SH/BH.' },
+      { q:'In Marginal Costing, Fixed Production OH is:', o:['Product Cost','Period Cost','Stock Value','Direct Cost'], a:1, e:'Charged directly to P&L in the same period.' },
+      { q:'When Production > Sales, higher profit is shown by:', o:['Marginal','Absorption','Both equal','None'], a:1, e:'Closing stock carries fixed OH forward in Absorption Costing.' },
+      { q:'At Break-Even Point, Contribution equals:', o:['Zero','Sales','Total Fixed Cost','Profit'], a:2, e:'Profit = 0 ⇒ Contribution = Fixed Cost.' },
+      { q:'Wider Angle of Incidence means:', o:['Low P/V ratio','High profit rate after BEP','High loss','Zero MOS'], a:1, e:'Sales climb faster than total cost past BEP.' },
+      { q:'Unrecoverable past cost like old machine book value:', o:['Opportunity Cost','Sunk Cost','Incremental Cost','Avoidable Cost'], a:1, e:'Sunk costs are irrelevant for decisions.' },
+      { q:'In a key factor problem, rank products by:', o:['Selling Price','Total Profit','Contribution per unit of Key Factor','VC/unit'], a:2, e:'Maximizes contribution per scarce hour/kg.' },
+      { q:'Metric that best encourages Goal Congruence:', o:['Gross Profit','Residual Income (RI)','Sales Volume','Net Margin'], a:1, e:'RI accepts any project beating the cost of capital.' }
+    ];
+    let qScore = 0, qDone = {};
+    function drawQuiz() {
+      qScore = 0; qDone = {}; document.getElementById('q-score').textContent = '0 / 15';
+      document.getElementById('quiz-list').innerHTML = qData.map((x, i) => `
+        <div class="glass p-5" id="qc-${i}">
+          <div class="font-semibold text-sm text-[#1d1d1f] mb-3">${i+1}. ${x.q}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${x.o.map((opt, j) => `<button type="button" data-qi="${i}" data-oi="${j}" class="qo text-left px-3.5 py-2 rounded-xl bg-white/70 border border-black/8 hover:bg-white text-xs sm:text-sm transition">${opt}</button>`).join('')}
+          </div>
+          <div id="qe-${i}" class="hidden mt-3 text-xs p-3 rounded-xl bg-white/80 border border-black/5 text-[#333336]"></div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('quiz-list').addEventListener('click', (e) => {
+      const b = e.target.closest('.qo'); if (!b) return;
+      const qi = +b.dataset.qi, oi = +b.dataset.oi; if (qDone[qi]) return; qDone[qi] = true;
+      const ans = qData[qi].a, card = document.getElementById('qc-' + qi);
+      card.querySelectorAll('.qo').forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === ans) btn.className = 'qo text-left px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-900 font-bold text-xs sm:text-sm';
+        else if (idx === oi) btn.className = 'qo text-left px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-400 text-rose-900 font-semibold text-xs sm:text-sm';
+        else btn.className = 'qo text-left px-3.5 py-2 rounded-xl bg-white/40 border border-black/5 text-[#86868b] text-xs sm:text-sm';
+      });
+      if (oi === ans) qScore++;
+      document.getElementById('q-score').textContent = `${qScore} / 15`;
+      const ex = document.getElementById('qe-' + qi);
+      ex.innerHTML = `<strong>${oi===ans?'✓ Correct!':'✗ Wrong.'}</strong> ${qData[qi].e}`; ex.classList.remove('hidden');
+    });
+    document.getElementById('q-reset').addEventListener('click', drawQuiz);
+    drawQuiz();
+
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
